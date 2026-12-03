@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "RT Key Data Collector",
+  "version": "1.0.0",
+  "description": "Сбор данных для интеграции Ростелеком Ключ с Home Assistant",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "debugger",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://key.rt.ru/*",
+    "https://keyapis.key.rt.ru/*",
+    "https://household.key.rt.ru/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "RT Key Collector"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://key.rt.ru/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
