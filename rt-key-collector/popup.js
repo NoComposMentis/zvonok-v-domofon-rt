@@ -2,10 +2,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   const statusEl = document.getElementById("status");
   const exportBtn = document.getElementById("exportBtn");
   const resetBtn = document.getElementById("resetBtn");
+  const attachBtn = document.getElementById("attachBtn"); // новая кнопка
 
-  // Запрос текущего статуса
+  // Запрос статуса
   const response = await chrome.runtime.sendMessage({ action: "getStatus" });
-  const { data, hasToken, hasUserAppId } = response;
+  const { data, hasToken, hasUserAppId, debuggerAttached } = response;
 
   // Обновление UI
   if (hasToken && hasUserAppId) {
@@ -18,19 +19,32 @@ document.addEventListener("DOMContentLoaded", async () => {
     statusEl.innerHTML = `⏳ Частично собрано:<br>
       • accessToken: ${hasToken ? "✅" : "❌"}<br>
       • userAppId: ${hasUserAppId ? "✅" : "❌"}`;
+    exportBtn.disabled = true;
   } else {
     statusEl.className = "status empty";
     statusEl.innerHTML = `❌ Нет данных<br>
-      <small>Войдите на key.rt.ru</small>`;
+      <small>Debugger: ${debuggerAttached ? "подключён" : "не подключён"}</small>`;
+    exportBtn.disabled = true;
   }
 
-  // Кнопка экспорта
+  // Кнопка подключения debugger
+  if (attachBtn) {
+    attachBtn.addEventListener("click", async () => {
+      statusEl.innerHTML = "⏳ Подключение debugger...";
+      const resp = await chrome.runtime.sendMessage({ action: "attachDebugger" });
+      if (resp.success) {
+        statusEl.innerHTML = "🔍 Debugger подключён. Теперь войдите на key.rt.ru заново.";
+      } else {
+        statusEl.innerHTML = `❌ Ошибка: ${resp.error}`;
+      }
+    });
+  }
+
   exportBtn.addEventListener("click", async () => {
     await chrome.runtime.sendMessage({ action: "exportConfig" });
     statusEl.innerHTML += "<br>📥 Файл скачивается...";
   });
 
-  // Кнопка сброса
   resetBtn.addEventListener("click", async () => {
     await chrome.runtime.sendMessage({ action: "reset" });
     location.reload();
